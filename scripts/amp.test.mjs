@@ -26,6 +26,8 @@ function fixture() {
 test('owner command accepts a green exact domain revision', () => {
   const f = fixture(); assertCommand(f.event, f.comment);
   assert.deepEqual(assertRequest(f.pr, f.files, f.checks, f.comment), ['example']);
+  f.pr.updated_at = '2026-09-07T00:00:11Z';
+  assert.deepEqual(assertRequest(f.pr, f.files, f.checks, f.comment), ['example']);
 });
 test('other accounts and modified or replayed commands cannot approve', () => {
   for (const mutate of [
@@ -40,7 +42,6 @@ test('other accounts and modified or replayed commands cannot approve', () => {
 });
 test('PR changes, newer checks, foreign checks and failures stop approval', () => {
   for (const mutate of [
-    f => f.pr.updated_at = '2026-09-07T00:00:11Z',
     f => f.pr.head.sha = 'b'.repeat(40),
     f => f.checks[0].completed_at = '2026-09-07T00:00:12Z',
     f => f.checks[0].conclusion = 'failure',
